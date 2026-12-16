@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { readChoice, saveChoices, onConsentChange } from "@/lib/consent";
+import { needsAnswer, readChoice, saveChoices, onConsentChange } from "@/lib/consent";
 import { syncMetaPixel } from "@/lib/meta-pixel";
 
 export function SitePrivacy() {
@@ -23,7 +23,15 @@ export function SitePrivacy() {
     };
     update();
     void syncMetaPixel(path, true);
-    return onConsentChange(update);
+    const off = onConsentChange(update);
+    let cancelled = false;
+    void needsAnswer(["advertising"]).then((needed) => {
+      if (!cancelled && needed) setOpen(true);
+    });
+    return () => {
+      cancelled = true;
+      off();
+    };
   }, [path]);
 
   const save = (all?: boolean) => {
