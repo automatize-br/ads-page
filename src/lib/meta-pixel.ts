@@ -11,7 +11,8 @@ declare global {
   interface Window { fbq?: Pixel; _fbq?: Pixel }
 }
 
-const PIXEL_ID = "1075338758900070";
+// Mantém o pixel anterior e adiciona o novo pixel da campanha.
+const PIXEL_IDS = ["1075338758900070", "1040698346690541"] as const;
 let initialized = false;
 let lastPage: string | undefined;
 let permissionRevision = 0;
@@ -44,7 +45,9 @@ export async function syncMetaPixel(page: string, pageChanged = false) {
   }
   window.fbq("consent", "grant");
   if (!initialized) {
-    window.fbq("init", PIXEL_ID, {}, { agent: "lovable" });
+    for (const pixelId of PIXEL_IDS) {
+      window.fbq("init", pixelId, {}, { agent: "lovable" });
+    }
     initialized = true;
   }
   if ((pageChanged && lastPage !== page) || lastPage === undefined) {
